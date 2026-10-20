@@ -100,7 +100,7 @@ class Database:
             return rows
 
         left_idx = table.col_index(where["left"])
-        operator = where["operator"]  # тільки "<" для варіанту 2
+        operator = where["operator"]  
 
         filtered = []
         for row in rows:
