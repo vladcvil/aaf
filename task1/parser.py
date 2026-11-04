@@ -17,6 +17,8 @@ class BaseParser(ABC):
         raw = raw.strip()
         if not raw:
             return []
+        if raw.endswith(","):
+            raise ValueError("Зайва кома в кінці списку значень")
 
         while pos < len(raw):
             m = pattern.match(raw, pos)
@@ -91,8 +93,8 @@ class SelectParser(BaseParser):
         pattern = (
             r"^\s*(.*?)\s*"
             r"\bFROM\s+(" + self.IDENT_RE + r")"
-            r"(?:\s+WHERE\s+(.*?))?"
-            r"(?:\s+GROUP_BY\s+(.*?))?$"
+            r'(?:\s+WHERE\s+((?:[^"]|"[^"]*")*?))?'
+            r"(?:\s*\bGROUP_BY\s+(.*?))?$"
         )
         match = re.match(pattern, body.strip(), re.IGNORECASE | re.DOTALL)
         if not match:

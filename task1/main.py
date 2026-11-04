@@ -9,9 +9,11 @@ def split_by_semicolon(buffer: str):
     for i, ch in enumerate(buffer):
         if ch == '"':
             in_quotes = not in_quotes
+        elif ch == '\n' and in_quotes:
+            raise ValueError("Рядок не закрито лапками")
         elif ch == ';' and not in_quotes:
-            return buffer[:i], buffer[i+1:]
-    return None, buffer
+            return buffer[:i]
+    return None
 
 def handle(ast: dict):
     t = ast["type"]
@@ -40,21 +42,19 @@ def main():
             line = input(prompt)
             buffer += line + "\n"
 
-            while True:
-                cmd_str, remaining = split_by_semicolon(buffer)
+            try:
+                cmd_str = split_by_semicolon(buffer)
                 if cmd_str is None:
-                    break
-
-                buffer = remaining
-                command = cmd_str.strip()
-                if not command:
                     continue
 
-                try:
+                command = cmd_str.strip()
+                if command:
                     ast = parse_query(command)
                     handle(ast)
-                except Exception as err:
-                    print(f"Error: {err}")
+            except Exception as err:
+                print(f"Error: {err}")
+
+            buffer = ""
 
         except (EOFError, KeyboardInterrupt):
             print("\nExiting...")
