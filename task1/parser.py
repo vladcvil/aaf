@@ -2,6 +2,7 @@ import re
 from abc import ABC, abstractmethod
 from typing import Dict, Any, List
 
+
 class BaseParser(ABC):
     IDENT_RE = r"[a-zA-Z][a-zA-Z0-9_]*"
 
@@ -67,7 +68,8 @@ class CreateParser(BaseParser):
             "table_name": table_name,
             "columns": columns
         }
-        
+
+
 class InsertParser(BaseParser):
     def parse(self, body: str) -> Dict[str, Any]:
         match = re.match(rf"^\s*(?:INTO\s+)?({self.IDENT_RE})\s*\((.*)\)\s*$", body, re.IGNORECASE | re.DOTALL)
@@ -88,19 +90,19 @@ class InsertParser(BaseParser):
             "values": values
         }
 
+
 class SelectParser(BaseParser):
     def parse(self, body: str) -> Dict[str, Any]:
         pattern = (
-            r"^\s*(.*?)\s*"
-            r"\bFROM\s+(" + self.IDENT_RE + r")"
+            r"^\s*(?:(.*?)\s+)?FROM\s+(" + self.IDENT_RE + r")"
             r'(?:\s+WHERE\s+((?:[^"]|"[^"]*")*?))?'
-            r"(?:\s*\bGROUP_BY\s+(.*?))?$"
+            r"(?:\s+GROUP_BY\s+(.*?))?$"
         )
         match = re.match(pattern, body.strip(), re.IGNORECASE | re.DOTALL)
         if not match:
             raise ValueError("Некоректний синтаксис команди SELECT")
 
-        select_clause = match.group(1).strip()
+        select_clause = (match.group(1) or "").strip()
         table_name = match.group(2)
         where_clause = match.group(3)
         group_by_clause = match.group(4)
