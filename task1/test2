@@ -1,0 +1,107 @@
+> CREATE cats (id INDEXED, name INDEXED, favourite_food);
+Table cats has been created
+> 
+> INSERT INTO cats ("1", "Murzik", "Sausages");
+1 row has been inserted into cats
+> INSERT cats ("2", "Pushok", "Fish");
+1 row has been inserted into cats
+> INSERT cats ("3", "Barsik", "Meat");
+1 row has been inserted into cats
+> INSERT cats ("4", "Murzik", "Milk");
+1 row has been inserted into cats
+> INSERT cats ("5", "Alisa", "Fish");
+1 row has been inserted into cats
+> SELECT FROM cats WHERE name < "Murzik";
++----+--------+----------------+
+| id |  name  | favourite_food |
++----+--------+----------------+
+| 5  | Alisa  |      Fish      |
+| 3  | Barsik |      Meat      |
++----+--------+----------------+
+> SELECT FROM cats WHERE favourite_food < "Milk";
++----+--------+----------------+
+| id |  name  | favourite_food |
++----+--------+----------------+
+| 2  | Pushok |      Fish      |
+| 3  | Barsik |      Meat      |
+| 5  | Alisa  |      Fish      |
++----+--------+----------------+
+> SELECT FROM cats WHERE id < name;
++----+--------+----------------+
+| id |  name  | favourite_food |
++----+--------+----------------+
+| 1  | Murzik |    Sausages    |
+| 2  | Pushok |      Fish      |
+| 3  | Barsik |      Meat      |
+| 4  | Murzik |      Milk      |
+| 5  | Alisa  |      Fish      |
++----+--------+----------------+
+> SELECT COUNT(id), MAX(favourite_food), LONGEST(favourite_food)
+... FROM cats
+... GROUP_BY name;
++--------+-----------+---------------------+-------------------------+
+|  name  | COUNT(id) | MAX(favourite_food) | LONGEST(favourite_food) |
++--------+-----------+---------------------+-------------------------+
+| Alisa  |     1     |         Fish        |           Fish          |
+| Barsik |     1     |         Meat        |           Meat          |
+| Murzik |     2     |       Sausages      |         Sausages        |
+| Pushok |     1     |         Fish        |           Fish          |
++--------+-----------+---------------------+-------------------------+
+> SELECT COUNT(id)
+... FROM cats
+... GROUP_BY name, favourite_food;
++--------+----------------+-----------+
+|  name  | favourite_food | COUNT(id) |
++--------+----------------+-----------+
+| Alisa  |      Fish      |     1     |
+| Barsik |      Meat      |     1     |
+| Murzik |    Sausages    |     1     |
+| Murzik |      Milk      |     1     |
+| Pushok |      Fish      |     1     |
++--------+----------------+-----------+
+> SELECT COUNT(id), MAX(id)
+... FROM cats
+... GROUP_BY favourite_food, name;
++----------------+--------+-----------+---------+
+| favourite_food |  name  | COUNT(id) | MAX(id) |
++----------------+--------+-----------+---------+
+|      Fish      | Alisa  |     1     |    5    |
+|      Meat      | Barsik |     1     |    3    |
+|    Sausages    | Murzik |     1     |    1    |
+|      Milk      | Murzik |     1     |    4    |
+|      Fish      | Pushok |     1     |    2    |
++----------------+--------+-----------+---------+
+> SELECT COUNT(id), MAX(favourite_food)
+... FROM cats
+... WHERE favourite_food < "Sausages"
+... GROUP_BY name;
++--------+-----------+---------------------+
+|  name  | COUNT(id) | MAX(favourite_food) |
++--------+-----------+---------------------+
+| Alisa  |     1     |         Fish        |
+| Barsik |     1     |         Meat        |
+| Murzik |     1     |         Milk        |
+| Pushok |     1     |         Fish        |
++--------+-----------+---------------------+
+> SELECT COUNT(id), LONGEST(name)
+... FROM cats
+... WHERE name < "Pushok"
+... GROUP_BY name;
++--------+-----------+---------------+
+|  name  | COUNT(id) | LONGEST(name) |
++--------+-----------+---------------+
+| Alisa  |     1     |     Alisa     |
+| Barsik |     1     |     Barsik    |
+| Murzik |     2     |     Murzik    |
++--------+-----------+---------------+
+> SELECT FROM cats WHERE name < "A";
++----+------+----------------+
+| id | name | favourite_food |
++----+------+----------------+
++----+------+----------------+
+> SELECT COUNT(id) FROM cats WHERE name < "A" GROUP_BY name;
++------+-----------+
+| name | COUNT(id) |
++------+-----------+
++------+-----------+
+> 
