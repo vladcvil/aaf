@@ -96,7 +96,7 @@ class SelectParser(BaseParser):
         pattern = (
             r"^\s*(?:(.*?)\s+)?FROM\s+(" + self.IDENT_RE + r")"
             r'(?:\s+WHERE\s+((?:[^"]|"[^"]*")*?))?'
-            r"(?:\s+GROUP_BY\s+(.*?))?$"
+            r"(?:\s*\bGROUP_BY\s+(.*?))?$"
         )
         match = re.match(pattern, body.strip(), re.IGNORECASE | re.DOTALL)
         if not match:
