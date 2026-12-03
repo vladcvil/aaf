@@ -1,3 +1,4 @@
+
 import random
 import time
 
@@ -19,6 +20,47 @@ def measure(db, sql, repeats=100):
     for _ in range(repeats):
         result = run(db, sql)
     return (time.perf_counter() - start) * 1000 / repeats, result
+
+
+def draw_avl_tree(index, max_depth=5):
+    print("\n" + "=" * 60)
+    print("             AVL TREE — INDEXED COLUMN: id")
+    print("=" * 60)
+
+    if index.root is None:
+        print("(порожнє дерево)")
+        return
+
+    def get_width(node, depth=0):
+        if node is None or depth >= max_depth:
+            return 1
+        return get_width(node.left, depth + 1) + get_width(node.right, depth + 1)
+
+    def draw(node, prefix="", is_left=True, depth=0):
+        if node is None:
+            return
+
+        if depth == max_depth:
+            print(prefix + ("└── " if is_left else "┌── ") + "...")
+            return
+
+        label = str(node.key)
+        print(prefix + ("└── " if is_left else "┌── ") + label)
+
+        children = []
+        if node.left is not None:
+            children.append((node.left, True))
+        if node.right is not None:
+            children.append((node.right, False))
+
+        for i, (child, left) in enumerate(children):
+            connector = "    " if is_left else "│   "
+            draw(child, prefix + connector, left, depth + 1)
+
+    print(f"ROOT: {index.root.key}")
+    draw(index.root.left, "├── ", True, 1)
+    draw(index.root.right, "└── ", False, 1)
+    print("=" * 60)
 
 
 print('Запит: SELECT FROM ... WHERE id < "00010" (завжди знаходить 10 рядків)\n')
@@ -44,6 +86,9 @@ for n in [1000, 2000, 5000, 10000]:
 
     t1, r1 = measure(db, 'SELECT FROM plain WHERE id < "00010"')
     t2, r2 = measure(db, 'SELECT FROM indexed WHERE id < "00010"')
+
     assert sorted(r1["rows"]) == sorted(r2["rows"])
 
     print(f"{n:6} | {insert1:22.1f} | {insert2:21.1f} | {t1:22.3f} | {t2:21.3f} | x{t1 / t2:.0f}")
+
+draw_avl_tree(db.tables["indexed"].indexes["id"], max_depth=5)
